@@ -1,0 +1,64 @@
+.result-panel {
+  background: white;
+  border-radius: 12px;
+  padding: 1.8rem;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+  border-left: 5px solid #ccc;
+}
+
+.result-panel.rejected { border-left-color: #e74c3c; }
+.result-panel.accepted { border-left-color: #2ecc71; }
+
+.result-header { margin-bottom: 1.2rem; }
+
+.decision-badge {
+  display: inline-block;
+  padding: 0.25rem 0.8rem;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  margin-bottom: 0.6rem;
+}
+
+.decision-badge.rejected { background: #ffe0e0; color: #c0392b; }
+.decision-badge.accepted { background: #d4edda; color: #155724; }
+
+.summary {
+  font-size: 0.95rem;
+  color: #444;
+}
+
+.reasons h3 {
+  font-size: 0.95rem;
+  color: #333;
+  margin-bottom: 0.8rem;
+}
+
+.reasons ul {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+
+.reasons li {
+  background: #fafafa;
+  border: 1px solid #eee;
+  border-radius: 8px;
+  padding: 0.8rem 1rem;
+}
+
+.reasons li strong {
+  font-size: 0.88rem;
+  color: #c0392b;
+  display: block;
+  margin-bottom: 0.3rem;
+}
+
+.reasons li p {
+  font-size: 0.85rem;
+  color: #555;
+  line-height: 1.5;
+}

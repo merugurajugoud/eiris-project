@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Interview Rejection System</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, sans-serif;
+      background: #f4f6f9;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+
+    .container {
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 2px 16px rgba(0,0,0,0.1);
+      padding: 2rem;
+      width: 100%;
+      max-width: 560px;
+    }
+
+    h1 {
+      font-size: 1.4rem;
+      color: #1a1a2e;
+      margin-bottom: 1.5rem;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #444;
+      margin-bottom: 0.3rem;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 0.6rem 0.8rem;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      margin-bottom: 1rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: #6c63ff;
+    }
+
+    textarea { resize: vertical; min-height: 80px; }
+
+    button {
+      width: 100%;
+      padding: 0.75rem;
+      background: #6c63ff;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    button:hover { background: #574fd6; }
+
+    .result {
+      margin-top: 1.5rem;
+      padding: 1.2rem;
+      border-radius: 8px;
+      background: #f0eeff;
+      border-left: 4px solid #6c63ff;
+      display: none;
+    }
+
+    .result h2 {
+      font-size: 1rem;
+      color: #333;
+      margin-bottom: 0.5rem;
+    }
+
+    .result p {
+      font-size: 0.9rem;
+      color: #555;
+      line-height: 1.6;
+      white-space: pre-wrap;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 0.2rem 0.6rem;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      margin-bottom: 0.75rem;
+    }
+
+    .badge.rejected { background: #ffe0e0; color: #c0392b; }
+    .badge.waitlist { background: #fff3cd; color: #856404; }
+    .badge.future   { background: #d4edda; color: #155724; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Interview Rejection System</h1>
+
+    <form id="rejectionForm">
+      <label for="candidateName">Candidate Name</label>
+      <input type="text" id="candidateName" placeholder="e.g. Jane Doe" required />
+
+      <label for="position">Position Applied For</label>
+      <input type="text" id="position" placeholder="e.g. Senior Frontend Engineer" required />
+
+      <label for="reason">Rejection Reason</label>
+      <select id="reason" required>
+        <option value="">-- Select a reason --</option>
+        <option value="skills">Skills / Technical Gap</option>
+        <option value="experience">Insufficient Experience</option>
+        <option value="culture">Culture Fit</option>
+        <option value="filled">Position Already Filled</option>
+        <option value="other">Other</option>
+      </select>
+
+      <label for="status">Decision</label>
+      <select id="status">
+        <option value="rejected">Rejected</option>
+        <option value="waitlist">Waitlisted</option>
+        <option value="future">Keep for Future Roles</option>
+      </select>
+
+      <label for="notes">Additional Notes (optional)</label>
+      <textarea id="notes" placeholder="Any extra context..."></textarea>
+
+      <button type="submit">Generate Rejection Letter</button>
+    </form>
+
+    <div class="result" id="result">
+      <span class="badge" id="statusBadge"></span>
+      <h2>Rejection Letter Preview</h2>
+      <p id="letterContent"></p>
+    </div>
+  </div>
+
+  <script>
+    const templates = {
+      skills: (name, pos) =>
+        `Dear ${name},\n\nThank you for taking the time to interview for the ${pos} role. After careful consideration, we've decided not to move forward at this time, as we're looking for a candidate with a stronger match in specific technical skills required for this position.\n\nWe appreciate your interest and encourage you to apply again in the future.`,
+      experience: (name, pos) =>
+        `Dear ${name},\n\nThank you for interviewing for the ${pos} position. While we were impressed by your background, we are looking for a candidate with more hands-on experience in this area.\n\nWe wish you the best in your job search.`,
+      culture: (name, pos) =>
+        `Dear ${name},\n\nThank you for your time interviewing for the ${pos} role. After reflection, we feel the team dynamics and working style may not be the best fit at this stage.\n\nWe appreciate your interest and wish you success ahead.`,
+      filled: (name, pos) =>
+        `Dear ${name},\n\nThank you for your interest in the ${pos} position. We regret to inform you that the role has been filled internally. Your profile was strong, and we hope to consider you for future openings.`,
+      other: (name, pos) =>
+        `Dear ${name},\n\nThank you for interviewing for the ${pos} role. After careful deliberation, we have decided to move forward with another candidate at this time.\n\nWe truly appreciate your time and interest in joining our team.`,
+    };
+
+    const badgeLabels = {
+      rejected: 'Rejected',
+      waitlist: 'Waitlisted',
+      future: 'Keep for Future Roles',
+    };
+
+    document.getElementById('rejectionForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+
+      const name    = document.getElementById('candidateName').value.trim();
+      const pos     = document.getElementById('position').value.trim();
+      const reason  = document.getElementById('reason').value;
+      const status  = document.getElementById('status').value;
+      const notes   = document.getElementById('notes').value.trim();
+
+      let letter = templates[reason](name, pos);
+      if (notes) letter += `\n\nAdditional notes: ${notes}`;
+
+      const resultEl = document.getElementById('result');
+      const badge    = document.getElementById('statusBadge');
+      const content  = document.getElementById('letterContent');
+
+      badge.textContent = badgeLabels[status];
+      badge.className   = `badge ${status}`;
+      content.textContent = letter;
+      resultEl.style.display = 'block';
+      resultEl.scrollIntoView({ behavior: 'smooth' });
+    });
+  </script>
+</body>
+</html>
